@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Bin Day Yay!" />
+  <link rel="manifest" href="site.webmanifest" />
+  <title>Bin Day Yay! 🎉</title>
+  <style>
+    :root {
+      --blue-bright: #5fa8ee;
+      --blue-light: #a8cbe7;
+      --blue-dark: #2f4c6b;
+      --ink: #16263a;
+      --card: #ffffff;
+      --muted: #55657a;
+      /* 4.85:1 on white */
+      --grey-bin: #3a3a45;
+      /* white text 11.3:1 */
+      --red-bin: #b02a2a;
+      /* white text 7.9:1  */
+      --yellow-bin: #f4c430;
+      /* paired with dark text */
+      --green-bin: #1f7a35;
+      /* white text 5.0:1  */
+      --food-bin: #5a6068;
+      /* white text 6.3:1  */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--blue-dark);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #ffffff;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .logo .bin-icon {
+      width: 32px;
+      height: 37px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .logo .sparkle {
+      display: inline-block;
+      transform: translateY(-2px);
+      animation: pop 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pop {
+
+      0%,
+      100% {
+        transform: translateY(-2px) scale(1);
+      }
+
+      50% {
+        transform: translateY(-6px) scale(1.1);
+      }
+    }
+
+    .subtitle {
+      color: #d7e4f0;
+      /* 8.9:1 on --blue-dark */
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hero {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 20px 60px rgba(10, 20, 35, 0.35), 0 2px 6px rgba(10, 20, 35, 0.18);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-top: 6px solid var(--blue-bright);
+    }
+
+    .hero-content {
+      position: relative;
+    }
+
+    .countdown-eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 12px;
+      color: var(--blue-dark);
+      font-weight: 800;
+    }
+
+    .when {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin: 6px 0 4px;
+    }
+
+    .when.today {
+      color: #b3261e;
+    }
+
+    /* 5.9:1 on white */
+    .when.tomorrow {
+      color: #a94b00;
+    }
+
+    /* 5.1:1 on white */
+    .when.soon {
+      color: var(--ink);
+    }
+
+    .when-sub {
+      font-size: 18px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .vibe {
+      margin-top: 14px;
+      font-size: 17px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .bins {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+    }
+
+    .bin-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 18px 12px 16px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(10, 20, 35, 0.25);
+      border: 2px solid var(--blue-light);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bin-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue-bright);
+    }
+
+    .bin-card svg {
+      width: 84px;
+      height: 96px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .bin-name {
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .bin-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .upcoming {
+      margin-top: 32px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 28px rgba(10, 20, 35, 0.25);
+      border-top: 6px solid var(--blue-bright);
+    }
+
+    .upcoming h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
+      color: var(--blue-dark);
+      font-weight: 900;
+    }
+
+    .upcoming-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .upcoming-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #eaf2fa;
+      /* light blue tint, 13+:1 with ink */
+      border-left: 4px solid var(--blue-bright);
+    }
+
+    .upcoming-date {
+      font-weight: 800;
+      font-size: 14px;
+      min-width: 130px;
+      color: var(--ink);
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .pill.grey {
+      background: var(--grey-bin);
+    }
+
+    .pill.red {
+      background: var(--red-bin);
+    }
+
+    .pill.yellow {
+      background: var(--yellow-bin);
+      color: #3a2c00;
+    }
+
+    .pill.yellow .dot {
+      background: #3a2c00;
+    }
+
+    .pill.green {
+      background: var(--green-bin);
+    }
+
+    .pill.food {
+      background: var(--food-bin);
+    }
+
+    .bin-card.is-food svg {
+      width: 64px;
+      height: 72px;
+      margin-top: 12px;
+      margin-bottom: 22px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d7e4f0;
+      /* 8.9:1 on --blue-dark */
+    }
+
+    footer a {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .months {
+      margin-top: 20px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 28px rgba(10, 20, 35, 0.25);
+      border-top: 6px solid var(--blue-bright);
+    }
+
+    .months h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
+      color: var(--blue-dark);
+      font-weight: 900;
+    }
+
+    .month-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .month {
+      border-radius: 14px;
+      background: #eaf2fa;
+      overflow: hidden;
+      border-left: 4px solid var(--blue-bright);
+    }
+
+    .month summary {
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .month summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .month summary::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-right: 3px solid var(--blue-dark);
+      border-bottom: 3px solid var(--blue-dark);
+      transform: rotate(45deg);
+      transform-origin: center;
+      transition: transform 0.2s ease;
+      margin-right: 4px;
+    }
+
+    .month[open] summary::after {
+      transform: rotate(-135deg);
+    }
+
+    .month summary:focus-visible {
+      outline: 3px solid var(--blue-bright);
+      outline-offset: -3px;
+    }
+
+    .month-body {
+      padding: 4px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .month .upcoming-row {
+      background: #ffffff;
+      border-left-color: var(--blue-light);
+    }
+
+    @media (max-width: 520px) {
+      .when {
+        font-size: 44px;
+      }
+
+      .upcoming-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .pill-row {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <svg class="bin-icon" viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="36" y="6" width="28" height="6" rx="2" fill="#9c7c15" />
+          <rect x="14" y="12" width="72" height="14" rx="4" fill="#9c7c15" />
+          <path d="M20 26 h60 l-4 84 a6 6 0 0 1 -6 6 h-40 a6 6 0 0 1 -6 -6 z" fill="#f4c430" />
+          <path d="M28 40 h44 M28 56 h44 M28 72 h44 M28 88 h44" stroke="rgba(0,0,0,0.18)" stroke-width="2" stroke-linecap="round" fill="none" />
+          <path d="M26 30 l-3 80" stroke="rgba(255,255,255,0.35)" stroke-width="3" stroke-linecap="round" fill="none" />
+        </svg>
+        Bin Day Yay! <span class="sparkle">🎉</span>
+      </div>
+      <div class="subtitle">Lancaster · Schedule 9B · Wednesdays</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <div class="countdown-eyebrow" id="eyebrow">Next bin day</div>
+        <div class="when" id="when">—</div>
+        <div class="when-sub" id="whenSub">—</div>
+        <div class="vibe" id="vibe">Loading the rota...</div>
+
+        <div class="bins" id="bins"></div>
+      </div>
+    </section>
+
+    <section class="upcoming">
+      <h2>Coming Up</h2>
+      <ul class="upcoming-list" id="upcomingList"></ul>
+    </section>
+
+    <section class="months" aria-label="All months">
+      <h2>All months</h2>
+      <div class="month-list" id="monthList"></div>
+    </section>
+
+    <footer>
+      Always check with <a href="https://lancaster.gov.uk/householdwaste" target="_blank" rel="noopener">lancaster.gov.uk/householdwaste</a> for changes.
+    </footer>
+  </div>
+
+  <script>
+    // --- Schedule definition (Schedule 9B - Wednesdays) ---
+    // 3-week cycle starting Wed 1 April 2026: Paper -> Grey -> Cans
+    const CYCLE_START = new Date(2026, 3, 1); // Apr 1 2026 (months are 0-indexed)
+    const CYCLE = ['paper', 'grey', 'cans'];
+
+    // Garden waste: fortnightly from Wed 8 April 2026, paused 7 Dec 2026 - 14 Feb 2027
+    const GARDEN_START = new Date(2026, 3, 8);
+    const GARDEN_PAUSE_START = new Date(2026, 11, 7); // Dec 7 2026
+    const GARDEN_PAUSE_END = new Date(2027, 1, 14); // Feb 14 2027
+
+    // Food waste: every Wednesday
+    // (always-on)
+
+    // Collection-day reschedules (known anomalies from the PDF).
+    // Key: the normal Wednesday (YYYY-MM-DD). Value: the actual collection date.
+    const RESCHEDULES = {
+      '2026-12-23': new Date(2026, 11, 22), // Christmas: Wed 23 Dec -> Tue 22 Dec
+    };
+
+    // Garden-waste overrides — the PDF shifts the fortnight by one week in Nov 2026.
+    // Normal fortnight would be 4 & 18 Nov; PDF shows 11 & 25 Nov.
+    const GARDEN_FORCE_OFF = new Set(['2026-11-04', '2026-11-18']);
+    const GARDEN_FORCE_ON = new Set(['2026-11-11', '2026-11-25']);
+
+    const BINS = {
+      grey: {
+        name: 'Grey Bin',
+        note: 'General waste',
+        pill: 'grey',
+        color: '#3a3a45',
+        lid: '#252530'
+      },
+      cans: {
+        name: 'Cans, Glass & Plastic',
+        note: 'Recycling',
+        pill: 'red',
+        color: '#b02a2a',
+        lid: '#7f1d1d'
+      },
+      paper: {
+        name: 'Paper & Cardboard',
+        note: 'Recycling',
+        pill: 'yellow',
+        color: '#f4c430',
+        lid: '#9c7c15'
+      },
+      garden: {
+        name: 'Garden Waste',
+        note: 'Fortnightly',
+        pill: 'green',
+        color: '#1f7a35',
+        lid: '#144f22'
+      },
+      food: {
+        name: 'Food Waste',
+        note: 'Every week',
+        pill: 'food',
+        color: '#5a6068',
+        lid: '#3d4148',
+        caddy: true
+      }
+    };
+
+    // --- Date helpers ---
+    function startOfDay(d) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function daysBetween(a, b) {
+      const ms = startOfDay(b) - startOfDay(a);
+      return Math.round(ms / 86400000);
+    }
+
+    function nextWednesday(from) {
+      const d = startOfDay(from);
+      const day = d.getDay(); // 0 Sun..6 Sat, Wed=3
+      // Bin day "passes" at end of Wednesday — show today's collection on Wed itself
+      let add = (3 - day + 7) % 7;
+      d.setDate(d.getDate() + add);
+      return d;
+    }
+
+    function dateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    // The real collection day for a scheduled Wednesday (may be rescheduled earlier).
+    function actualCollectionDate(wed) {
+      return RESCHEDULES[dateKey(wed)] || wed;
+    }
+
+    // Find the next collection on/after `from`, walking past any reschedules whose
+    // actual date has already passed.
+    function nextCollection(from) {
+      const fromDay = startOfDay(from);
+      let wed = nextWednesday(fromDay);
+      while (true) {
+        const actual = actualCollectionDate(wed);
+        if (startOfDay(actual) >= fromDay) return {
+          wed,
+          actual
+        };
+        wed = new Date(wed);
+        wed.setDate(wed.getDate() + 7);
+      }
+    }
+
+    function formatDate(d) {
+      return d.toLocaleDateString('en-GB', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+    }
+
+    function formatShort(d) {
+      return d.toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short'
+      });
+    }
+
+    // --- Which bins go out on this Wednesday? ---
+    function binsFor(wed) {
+      const out = [];
+
+      // 3-week rotation
+      const weeks = Math.floor(daysBetween(CYCLE_START, wed) / 7);
+      if (weeks >= 0) {
+        const idx = ((weeks % 3) + 3) % 3;
+        out.push(CYCLE[idx]);
+      }
+
+      // Garden waste (fortnightly, with winter pause + explicit overrides)
+      const gardenWeeks = Math.floor(daysBetween(GARDEN_START, wed) / 7);
+      const inPause = wed >= GARDEN_PAUSE_START && wed <= GARDEN_PAUSE_END;
+      const key = dateKey(wed);
+      let hasGarden = gardenWeeks >= 0 && gardenWeeks % 2 === 0 && !inPause;
+      if (GARDEN_FORCE_OFF.has(key)) hasGarden = false;
+      if (GARDEN_FORCE_ON.has(key)) hasGarden = true;
+      if (hasGarden) out.push('garden');
+
+      // Food waste — every week
+      out.push('food');
+
+      return out;
+    }
+
+    // --- Bin SVG (with coloured body + dark lid) ---
+    function binSvg(color, lid) {
+      return `
+        <svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="36" y="6" width="28" height="6" rx="2" fill="${lid}"/>
+          <rect x="14" y="12" width="72" height="14" rx="4" fill="${lid}"/>
+          <path d="M20 26 h60 l-4 84 a6 6 0 0 1 -6 6 h-40 a6 6 0 0 1 -6 -6 z" fill="${color}"/>
+          <path d="M28 40 h44 M28 56 h44 M28 72 h44 M28 88 h44" stroke="rgba(0,0,0,0.18)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M26 30 l-3 80" stroke="rgba(255,255,255,0.35)" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+      `;
+    }
+
+    // Smaller kitchen-caddy style for the food waste bin (carrying handle on top)
+    function caddySvg(color, lid) {
+      return `
+        <svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M30 18 q20 -18 40 0" stroke="${lid}" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <rect x="18" y="22" width="64" height="12" rx="3" fill="${lid}"/>
+          <path d="M22 34 h56 l-3 64 a5 5 0 0 1 -5 5 h-40 a5 5 0 0 1 -5 -5 z" fill="${color}"/>
+          <path d="M28 50 h44 M28 70 h44 M28 90 h44" stroke="rgba(0,0,0,0.16)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <path d="M28 38 l-2 60" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+      `;
+    }
+
+    // --- Vibe text ---
+    function vibeFor(days, list) {
+      const names = list.map(k => BINS[k].name).join(' + ');
+      if (days === 0) return `🚨 Get them out — it's bin day! ${names}.`;
+      if (days === 1) return `🌙 Pop them out tonight — tomorrow it's ${names}.`;
+      if (days <= 3) return `👍 Just a few sleeps until ${names}.`;
+      return `🛋️ Plenty of time — next up is ${names}.`;
+    }
+
+    function whenLabel(days) {
+      if (days === 0) return {
+        text: 'Today!',
+        cls: 'today'
+      };
+      if (days === 1) return {
+        text: 'Tomorrow',
+        cls: 'tomorrow'
+      };
+      return {
+        text: `In ${days} days`,
+        cls: 'soon'
+      };
+    }
+
+    // --- Render ---
+    let lastCutoffKey = null;
+
+    function render() {
+      const now = new Date();
+      const {
+        wed,
+        actual
+      } = nextCollection(now);
+      const days = daysBetween(now, actual);
+      const list = binsFor(wed);
+
+      // Rebuild accordions only when the cutoff Wed changes (preserves open/closed state).
+      const cutoffWed = new Date(wed);
+      cutoffWed.setDate(cutoffWed.getDate() + 5 * 7);
+      const cutoffKey = dateKey(cutoffWed);
+      if (cutoffKey !== lastCutoffKey) {
+        buildMonthAccordions(cutoffWed);
+        lastCutoffKey = cutoffKey;
+      }
+
+      const label = whenLabel(days);
+      const whenEl = document.getElementById('when');
+      whenEl.textContent = label.text;
+      whenEl.className = 'when ' + label.cls;
+
+      document.getElementById('whenSub').textContent = formatDate(actual);
+      document.getElementById('vibe').textContent = vibeFor(days, list);
+
+      // Bin cards
+      const binsEl = document.getElementById('bins');
+      binsEl.innerHTML = list.map(key => {
+        const b = BINS[key];
+        const svg = b.caddy ? caddySvg(b.color, b.lid) : binSvg(b.color, b.lid);
+        const cls = b.caddy ? 'bin-card is-food' : 'bin-card';
+        return `
+          <div class="${cls}">
+            ${svg}
+            <div class="bin-name">${b.name}</div>
+            <div class="bin-note">${b.note}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Next 5 Wednesdays after this one
+      const upcoming = [];
+      let cursor = new Date(wed);
+      for (let i = 0; i < 5; i++) {
+        cursor = new Date(cursor);
+        cursor.setDate(cursor.getDate() + 7);
+        upcoming.push({
+          date: actualCollectionDate(cursor),
+          bins: binsFor(cursor)
+        });
+      }
+
+      const upEl = document.getElementById('upcomingList');
+      upEl.innerHTML = upcoming.map(({
+        date,
+        bins
+      }) => {
+        const pills = bins.map(k => {
+          const b = BINS[k];
+          return `<span class="pill ${b.pill}"><span class="dot"></span>${b.name}</span>`;
+        }).join('');
+        return `
+          <li class="upcoming-row">
+            <span class="upcoming-date">${formatShort(date)}</span>
+            <span class="pill-row">${pills}</span>
+          </li>
+        `;
+      }).join('');
+    }
+
+    // --- All-months accordions (range: first to last collection on the PDF) ---
+    const MONTHS_START = new Date(2026, 3, 1); // Apr 1 2026
+    const MONTHS_END = new Date(2027, 3, 28); // Apr 28 2027
+    const MONTH_FMT = new Intl.DateTimeFormat('en-GB', {
+      month: 'long',
+      year: 'numeric'
+    });
+
+    // Build accordions, hiding any Wednesday whose `wed` is <= cutoffWed
+    // (i.e., already in the past, today's collection, or in the "Coming Up" list).
+    function buildMonthAccordions(cutoffWed) {
+      const months = [];
+      let cur = new Date(MONTHS_START.getFullYear(), MONTHS_START.getMonth(), 1);
+      const endCur = new Date(MONTHS_END.getFullYear(), MONTHS_END.getMonth(), 1);
+
+      while (cur <= endCur) {
+        const year = cur.getFullYear();
+        const month = cur.getMonth();
+        const weds = [];
+        let w = nextWednesday(new Date(year, month, 1));
+        while (w.getMonth() === month && w <= MONTHS_END) {
+          if (w > cutoffWed) weds.push(new Date(w));
+          w = new Date(w);
+          w.setDate(w.getDate() + 7);
+        }
+        if (weds.length) {
+          months.push({
+            year,
+            month,
+            label: MONTH_FMT.format(cur),
+            weds
+          });
+        }
+        cur = new Date(year, month + 1, 1);
+      }
+
+      const html = months.map(({
+        label,
+        weds
+      }, i) => {
+        const rows = weds.map(wed => {
+          const actual = actualCollectionDate(wed);
+          const bins = binsFor(wed);
+          const pills = bins.map(k => {
+            const b = BINS[k];
+            return `<span class="pill ${b.pill}"><span class="dot"></span>${b.name}</span>`;
+          }).join('');
+          return `
+            <li class="upcoming-row">
+              <span class="upcoming-date">${formatShort(actual)}</span>
+              <span class="pill-row">${pills}</span>
+            </li>
+          `;
+        }).join('');
+        const openAttr = i === 0 ? ' open' : '';
+        return `
+          <details class="month"${openAttr}>
+            <summary>${label}</summary>
+            <ul class="upcoming-list month-body">${rows}</ul>
+          </details>
+        `;
+      }).join('');
+
+      document.getElementById('monthList').innerHTML = html;
+    }
+
+    render();
+    // Re-render every minute so the countdown stays fresh
+    setInterval(render, 60 * 1000);
+  </script>
+</body>
+</html>
