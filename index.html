@@ -769,7 +769,7 @@
       const html = months.map(({
         label,
         weds
-      }, i) => {
+      }) => {
         const rows = weds.map(wed => {
           const actual = actualCollectionDate(wed);
           const bins = binsFor(wed);
@@ -784,9 +784,8 @@
             </li>
           `;
         }).join('');
-        const openAttr = i === 0 ? ' open' : '';
         return `
-          <details class="month"${openAttr}>
+          <details class="month">
             <summary>${label}</summary>
             <ul class="upcoming-list month-body">${rows}</ul>
           </details>
